@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<form action="/accounts/logout/" method="post" class="logout">
+    {% csrf_token %}
+    <button class="btn">Logout</button>
+</form>
+
+<h2>Student Dashboard</h2>
+
+<p style="text-align:center;">Welcome <b>{{ request.user.username }}</b></p>
+
+<div style="text-align:center; margin:20px;">
+    <a href="{% url 'give_feedback' %}" class="btn">Give New Feedback</a>
+</div>
+
+<hr>
+
+<h3>Your Previous Feedback</h3>
+
+{% for f in feedbacks %}
+    <div class="card">
+        <p><b>Text:</b> {{ f.text }}</p>
+        <p><b>Emotion:</b> {{ f.predicted_emotion }}</p>
+        <p><b>Faculty:</b> {{ f.faculty }}</p>
+    </div>
+{% empty %}
+    <p>No feedback submitted yet.</p>
+{% endfor %}
+
+{% endblock %}

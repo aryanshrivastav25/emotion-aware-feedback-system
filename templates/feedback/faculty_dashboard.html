@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+
+<form action="/accounts/logout/" method="post" class="logout">
+    {% csrf_token %}
+    <button class="btn">Logout</button>
+</form>
+
+<h2>Faculty Dashboard</h2>
+
+<h3>Emotion Summary</h3>
+
+<div class="charts">
+
+    <div class="chart-box">
+        <h4>Bar Chart</h4>
+        <div style="height:250px;">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-box">
+        <h4>Pie Chart</h4>
+        <div style="height:250px;">
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<hr>
+
+<h3>All Feedback</h3>
+
+{% for f in feedbacks %}
+    <div class="card">
+        <p><b>Text:</b> {{ f.text }}</p>
+        <p><b>Emotion:</b> {{ f.predicted_emotion }}</p>
+    </div>
+{% empty %}
+    <p>No feedback available</p>
+{% endfor %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const summaryData = JSON.parse('{{ summary_json|escapejs }}');
+
+const labels = Object.keys(summaryData);
+const dataValues = Object.values(summaryData);
+
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Emotion Count',
+            data: dataValues,
+            backgroundColor: ['#3498db']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+            padding: 10 
+        }
+    }
+});
+
+new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: dataValues,
+            backgroundColor: ['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+            padding: 10 
+        }
+    }
+});
+</script>
+
+{% endblock %}
